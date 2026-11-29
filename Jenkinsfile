@@ -26,14 +26,31 @@ pipeline {
                 }
             }
         }
+        stage('Docker Application') {
+            steps {
+                sh '''
+                    docker rm -f url-shortener-container || true
+
+                    docker run -d \
+                        --name url-shortener-container \
+                        --restart unless-stopped \
+                        -p 8080:8080 \
+                        url-shortener:latest
+                    
+                    sleep 5
+
+                    docker inspect --format='{{.State.Status}}' url-shortener-container
+                '''
+            }
+        }
     }
 
     post {
         success {
-            echo 'Maven build and Docker image creation completed successfully.'
+            echo 'Application built and Deployed successfully.'
         }
         failure {
-            echo 'Build failed. Please check the logs for details.'
+            echo 'Pipeline failed. Please check the logs for details.'
         }
     }
 }
